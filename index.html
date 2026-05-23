@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destination B2 Vocabulary Quiz - Ms Ngoc Hai FTU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #8854C0;
+            --secondary: #FDCB6E;
+            --accent: #00C9A7;
+            --correct: #00D26A;
+            --wrong: #FF4757;
+            --white: #ffffff;
+            --text: #2D3436;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(-45deg, #8854C0, #FDCB6E, #00C9A7, #E84393);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex; flex-direction: column; align-items: center;
+            color: var(--text); position: relative; overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Họa tiết lơ lửng background độc lập */
+        .bg-pattern {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; pointer-events: none; opacity: 0.4;
+        }
+
+        .container { width: 95%; max-width: 850px; z-index: 1; padding: 20px 0; }
+
+        header { text-align: center; margin-bottom: 20px; }
+        .teacher-tag {
+            font-size: 14px; font-weight: 700; color: white;
+            background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px;
+            display: inline-block; font-family: 'Nunito', sans-serif;
+        }
+
+        .section-card {
+            background: var(--white); border-radius: 25px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 30px;
+        }
+
+        .glossary-table {
+            width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px;
+        }
+        .glossary-table th, .glossary-table td {
+            border: 1px solid #eee; padding: 12px; text-align: left;
+        }
+        .glossary-table th { background: var(--primary); color: white; border: none; }
+
+        /* Quiz Card */
+        .quiz-card {
+            background: var(--white); border-radius: 30px; padding: 30px;
+            margin-bottom: 30px; box-shadow: 0 12px 0 rgba(0,0,0,0.1);
+            position: relative; border: 4px solid #eee; transition: transform 0.2s;
+        }
+
+        .question-text { font-size: 1.25rem; font-weight: 800; margin-bottom: 20px; color: #1e272e; line-height: 1.5; }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 600px) { .options-grid { grid-template-columns: 1fr; } }
+
+        .option-btn {
+            background: #F8F9FA; border: 3px solid #E0E0E0; border-radius: 20px;
+            padding: 18px; font-size: 1.1rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 6px 0 #D0D0D0; transition: all 0.1s; text-align: left;
+            font-family: 'Quicksand', sans-serif; position: relative; top: 0;
+        }
+
+        .option-btn:hover:not(.disabled) { transform: scale(1.02); background: #fff; border-color: var(--primary); }
+        .option-btn:active:not(.disabled) { top: 4px; box-shadow: 0 2px 0 #D0D0D0; }
+
+        .option-btn.correct {
+            background: var(--correct) !important; border-color: #00B35A !important;
+            color: white !important; box-shadow: 0 6px 0 #008F48 !important;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong) !important; border-color: #E63946 !important;
+            color: white !important; box-shadow: 0 6px 0 #B32D34 !important;
+        }
+
+        /* Khung giải thích */
+        .explanation {
+            margin-top: 25px; padding: 20px; background: #FFF9E6;
+            border-left: 8px solid var(--secondary); border-radius: 15px;
+            display: none; animation: slideDown 0.4s ease; color: #444;
+        }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .ex-tag { display: inline-block; background: var(--primary); color: white; padding: 2px 8px; border-radius: 5px; font-size: 12px; font-weight: bold; margin-right: 6px; }
+
+        .btn-finish {
+            background: #FF7675; color: white; border: none; padding: 20px 60px;
+            font-size: 22px; font-weight: 900; border-radius: 50px;
+            cursor: pointer; box-shadow: 0 8px 0 #D63031; margin: 40px auto;
+            display: block; transition: 0.2s; font-family: 'Nunito', sans-serif;
+        }
+        .btn-finish:hover { transform: scale(1.1); }
+
+        .shake { animation: shake 0.5s ease-in-out; }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Popup Score */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 40px; border-radius: 35px; text-align: center;
+            max-width: 450px; width: 90%; border: 8px solid var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="bg-pattern" xmlns="http://www.w3.org/2000/svg">
+        <text x="5%" y="15%" font-size="40">🐱</text><text x="85%" y="10%" font-size="50">🌟</text>
+        <text x="20%" y="80%" font-size="45">🌸</text><text x="75%" y="90%" font-size="60">🍎</text>
+        <text x="50%" y="40%" font-size="55">☁️</text><text x="10%" y="60%" font-size="40">🐱</text>
+    </svg>
+
+    <div class="container">
+        <header>
+            <div class="teacher-tag">Giáo viên tạo: Ms Ngoc Hai FTU</div>
+            <h1 style="color: white; font-weight: 900; text-shadow: 2px 2px 0 rgba(0,0,0,0.2); font-family: 'Nunito', sans-serif;">DESTINATION B2: CHANGE & TECHNOLOGY</h1>
+        </header>
+
+        <section class="section-card">
+            <h2 style="color: var(--primary); text-align: center; font-weight: 900; margin-top: 0; font-family: 'Nunito', sans-serif;">📚 BẢNG TỪ VỰNG TIỀN ĐỀ TOÀN BÀI (MỤC TIÊU 5 ĐIỂM)</h2>
+            <table class="glossary-table">
+                <thead>
+                    <tr><th>Từ vựng</th><th>Loại từ</th><th>Từ đồng nghĩa</th><th>Nghĩa tiếng Việt</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Breakthrough</td><td>Danh từ</td><td>Innovation, advance</td><td>Bước đột phá (khoa học, công nghệ)</td></tr>
+                    <tr><td>Status quo</td><td>Cụm danh từ</td><td>Current situation</td><td>Hiện trạng, trạng thái hiện tại</td></tr>
+                    <tr><td>Deteriorate</td><td>Động từ</td><td>Worsen, decline</td><td>Sa sút, trở nên tồi tệ hơn</td></tr>
+                    <tr><td>Broadband</td><td>Danh từ</td><td>High-speed internet</td><td>Mạng băng thông rộng</td></tr>
+                    <tr><td>Substitute</td><td>Động từ</td><td>Replacement</td><td>Thay thế / Người, vật thay thế</td></tr>
+                    <tr><td>Primitive</td><td>Tính từ</td><td>Ancient, crude</td><td>Thô sơ, nguyên thủy, cổ xưa</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <div id="quiz-area"></div>
+
+        <button class="btn-finish" onclick="calculateResult()">NỘP BÀI KHẢO SÁT 🎉</button>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 style="color: var(--primary); font-size: 2.2rem; font-family: 'Nunito', sans-serif; margin-top: 0;">KẾT QUẢ BÀI LÀM</h2>
+            <div id="score-display" style="font-size: 4.5rem; font-weight: 900; margin: 15px 0; color: var(--accent); font-family: 'Nunito', sans-serif;">0/20</div>
+            <p id="teacher-comment" style="font-weight: 700; font-size: 1.2rem; color: #555; line-height: 1.4;"></p>
+            <button class="btn-finish" style="font-size: 1.1rem; padding: 12px 35px; margin-bottom: 0;" onclick="location.reload()">LÀM LẠI BÀI 🔄</button>
+        </div>
+    </div>
+
+    <script>
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(freq, type, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.4, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.start(); osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const questions = [
+            {
+                q: "Scientists have made a major ________ in cancer research, which could save millions of lives.",
+                options: ["status quo", "broadband", "breakthrough", "technique"], correct: 2,
+                explain: {
+                    trans: "Các nhà khoa học đã tạo ra một bước đột phá lớn trong nghiên cứu ung thư, điều này có thể cứu sống hàng triệu mạng người.",
+                    opts: ["A. status quo (n.phr): hiện trạng.", "B. broadband (n): mạng băng thông rộng.", "C. breakthrough (n): bước đột phá.", "D. technique (n): kỹ thuật."],
+                    why: "Cụm cấu trúc kết hợp collocations cố định phổ biến: 'make a breakthrough' diễn tả hành vi tạo ra một bước đột phá lớn lao.",
+                    wrong: "Các phương án còn lại hoàn toàn lệch lạc về ngữ nghĩa bối cảnh y tế xã hội."
+                }
+            },
+            {
+                q: "The medical report showed that the patient’s health began to ________ rapidly overnight.",
+                options: ["evolve", "deteriorate", "refine", "sustain"], correct: 1,
+                explain: {
+                    trans: "Báo cáo y tế cho thấy sức khỏe của bệnh nhân bắt đầu sa sút một cách nhanh chóng qua đêm.",
+                    opts: ["A. evolve (v): tiến hóa.", "B. deteriorate (v): sa sút, tệ đi.", "C. refine (v): tinh chỉnh.", "D. sustain (v): chống đỡ."],
+                    why: "Khi đặc tả tính chất biến chuyển của sức khỏe vật lý ngày một yếu đi, từ vựng chuyên dụng chuẩn xác nhất là 'deteriorate'.",
+                    wrong: "A và C mang xu hướng cải tiến tích cực; D mang tính giữ nguyên không phù hợp trạng thái chuyển biến nhanh chóng."
+                }
+            },
+            {
+                q: "People with ________ views often prefer to maintain things as they are rather than welcoming changes.",
+                options: ["innovative", "dynamic", "conservative", "novel"], correct: 2,
+                explain: {
+                    trans: "Những người có quan điểm bảo thủ thường thích duy trì mọi thứ như cũ hơn là chào đón những sự thay đổi.",
+                    opts: ["A. innovative (adj): đổi mới.", "B. dynamic (adj): năng động.", "C. conservative (adj): bảo thủ.", "D. novel (adj): mới lạ."],
+                    why: "Tính chất giữ nguyên hiện trạng ('maintain things as they are') và ngại đổi mới đặc trưng cho tư duy của nhóm người 'conservative'.",
+                    wrong: "Các phương án khác mang sắc thái đổi mới phát triển, đối lập hoàn toàn ngữ cảnh câu."
+                }
+            },
+            {
+                q: "Due to a technical error, the software developer accidentally deleted a crucial ________ of data.",
+                options: ["file", "network", "console", "broadband"], correct: 0,
+                explain: {
+                    trans: "Do lỗi kỹ thuật, lập trình viên phần mềm đã vô tình xóa mất một tệp dữ liệu quan trọng.",
+                    opts: ["A. file (n): tệp tin.", "B. network (n): mạng lưới.", "C. console (n): bảng điều khiển game.", "D. broadband (n): băng thông."],
+                    why: "Cụm thuật ngữ ghép cố định phổ thông trong tin học là 'a file of data' chỉ một tệp chứa các cơ sở dữ liệu.",
+                    wrong: "Không thể thực hiện hành vi xóa (delete) trực tiếp một hệ thống mạng lớn hay thiết bị phần cứng dạng này."
+                }
+            },
+            {
+                q: "Some old-fashioned companies still rely on ________ tools, while others have upgraded to smart devices.",
+                options: ["complex", "modern", "innovative", "primitive"], correct: 3,
+                explain: {
+                    trans: "Một số công ty lỗi thời vẫn dựa vào các công cụ thô sơ, trong khi những công ty khác đã nâng cấp lên các thiết bị thông minh.",
+                    opts: ["A. complex (adj): phức tạp.", "B. modern (adj): hiện đại.", "C. innovative (adj): đổi mới.", "D. primitive (adj): thô sơ."],
+                    why: "Tính từ 'old-fashioned' (lỗi thời) kết hợp cùng vế đối lập phía sau 'smart devices' cho thấy công cụ mang bản chất thô sơ, cổ xưa 'primitive'.",
+                    wrong: "Các phương án khác làm mất tính đối lập ngữ nghĩa căn bản của hai vế câu."
+                }
+            },
+            {
+                q: "If the regular teacher is sick, the school board will find a qualified ________ to take over the class.",
+                options: ["revolution", "substitute", "status quo", "innovation"], correct: 1,
+                explain: {
+                    trans: "Nếu giáo viên chính thức bị ốm, ban giám hiệu trường sẽ tìm một người thay thế có đủ năng lực để tiếp quản lớp học.",
+                    opts: ["A. revolution (n): cuộc cách mạng.", "B. substitute (n): người thay thế.", "C. status quo (n.phr): hiện trạng.", "D. innovation (n): sự đổi mới."],
+                    why: "Danh từ 'substitute' chỉ người hoặc vật đóng vai trò thay thế cho một vị trí tạm thời vắng mặt.",
+                    wrong: "Các danh từ khái niệm trừu tượng khác hoàn toàn lệch lạc bối cảnh quản lý nhân sự."
+                }
+            },
+            {
+                q: "High-speed ________ internet has made downloading large video files much faster than before.",
+                options: ["online", "broadband", "manual", "offline"], correct: 1,
+                explain: {
+                    trans: "Mạng internet băng thông rộng tốc độ cao đã giúp việc tải các tệp video dung lượng lớn nhanh hơn nhiều so với trước đây.",
+                    opts: ["A. online (adj): trực tuyến.", "B. broadband (n/adj): băng thông rộng.", "C. manual (adj): thủ công.", "D. offline (adj): ngoại tuyến."],
+                    why: "Thuật ngữ công nghệ cố định đi kèm với internet cáp quang dung lượng tải dữ liệu lớn là 'broadband internet'.",
+                    wrong: "High-speed không đi trùng lắp với online; manual và offline sai lệch bản chất kỹ thuật."
+                }
+            },
+            {
+                q: "The leadership team decided to change the structure of the business, leading to a ________ change in company culture.",
+                options: ["steady", "uniform", "radical", "conservative"], correct: 2,
+                explain: {
+                    trans: "Ban lãnh đạo quyết định thay đổi cấu trúc của doanh nghiệp, dẫn đến một sự thay đổi triệt để trong văn hóa công ty.",
+                    opts: ["A. steady (adj): đều đặn.", "B. uniform (adj): đồng nhất.", "C. radical (adj): triệt để, tận gốc.", "D. conservative (adj): bảo thủ."],
+                    why: "Cụm danh từ cố định (collocation) đặc tả tính chất biến động sâu sắc thay đổi tận gốc rễ cơ cấu tổ chức là 'radical change'.",
+                    wrong: "Các tính từ ổn định khác không diễn tả được tính chất cải tổ mạnh mẽ của ban lãnh đạo doanh nghiệp."
+                }
+            },
+            {
+                q: "Many tech companies create consumer ________, such as smartphones, laptops, and smart TVs.",
+                options: ["consoles", "electronics", "networks", "resources"], correct: 1,
+                explain: {
+                    trans: "Nhiều công ty công nghệ sản xuất đồ điện tử tiêu dùng, chẳng hạn như điện thoại thông minh, máy tính xách tay và tivi thông minh.",
+                    opts: ["A. consoles (n): máy chơi game.", "B. electronics (n): đồ điện tử.", "C. networks (n): mạng lưới.", "D. resources (n): tài nguyên."],
+                    why: "Cụm thuật ngữ kinh tế - công nghệ học thuật: 'consumer electronics' dùng để chỉ ngành hàng thiết bị điện tử gia dụng cá nhân.",
+                    wrong: "Các từ khác quá hẹp hoặc không tạo thành cụm danh từ ghép bao quát được các ví dụ ở vế sau câu."
+                }
+            },
+            {
+                q: "To keep your data safe, it is wise to ________ your local files to a secure cloud storage database.",
+                options: ["download", "upload", "click", "distort"], correct: 1,
+                explain: {
+                    trans: "Để giữ cho dữ liệu của bạn an toàn, thật khôn ngoan khi tải các tệp tin cục bộ của bạn lên một cơ sở dữ liệu lưu trữ đám mây bảo mật.",
+                    opts: ["A. download (v): tải xuống máy.", "B. upload (v): tải lên mạng đám mây.", "C. click (v): nhấp chuột.", "D. distort (v): bóp méo."],
+                    why: "Hành động đẩy tệp tin lưu trữ từ ổ cứng cục bộ cá nhân lên hệ thống máy chủ mạng internet đám mây gọi là 'upload'.",
+                    wrong: "Download mang tính chất lấy từ trên mạng về máy, đi ngược lại logic phòng phòng mất dữ liệu."
+                }
+            },
+            {
+                q: "The marketing team noticed a new ________ showing that younger customers prefer video ads over text ads.",
+                options: ["revolution", "status quo", "trend", "technique"], correct: 2,
+                explain: {
+                    trans: "Đội ngũ tiếp thị đã nhận thấy một xu hướng mới chỉ ra rằng những khách hàng trẻ tuổi thích quảng cáo video hơn quảng cáo dạng văn bản.",
+                    opts: ["A. revolution (n): cuộc cách mạng.", "B. status quo (n.phr): hiện trạng.", "C. trend (n): xu hướng thị trường.", "D. technique (n): kỹ thuật."],
+                    why: "Sự thay đổi tịnh tiến trong sở thích và hành vi lựa chọn của một nhóm đối tượng tiêu dùng theo thời gian tạo nên một 'trend' (xu hướng).",
+                    wrong: "Sự việc chưa đủ tầm vĩ mô biến chuyển thể chế để làm cuộc cách mạng."
+                }
+            },
+            {
+                q: "Before the internet became widely available, most office work was done using ________ typewriters and paper files.",
+                options: ["advanced", "complex", "manual", "innovative"], correct: 2,
+                explain: {
+                    trans: "Trước khi internet trở nên phổ biến rộng rãi, hầu hết công việc văn phòng được thực hiện bằng cách sử dụng máy đánh chữ thủ công và hồ sơ giấy.",
+                    opts: ["A. advanced (adj): tiên tiến.", "B. complex (adj): phức tạp.", "C. manual (adj): thủ công cơ học.", "D. innovative (adj): đổi mới."],
+                    why: "Thiết bị máy đánh chữ thời kỳ cổ điển vận hành hoàn toàn dựa trên lực đẩy cơ học từ ngón tay người gõ, collocations là 'manual typewriters'.",
+                    wrong: "Các tính từ công nghệ cao hoàn toàn mâu thuẫn bối cảnh thô sơ trước thời kỳ internet."
+                }
+            },
+            {
+                q: "The software company hired a professional ________ to write code for their new mobile application.",
+                options: ["programmer", "technique", "console", "broadband"], correct: 0,
+                explain: {
+                    trans: "Công ty phần mềm đã thuê một lập trình viên chuyên nghiệp để viết mã code cho ứng dụng di động mới của họ.",
+                    opts: ["A. programmer (n): lập trình viên.", "B. technique (n): kỹ thuật.", "C. console (n): máy chơi game.", "D. broadband (n): băng thông."],
+                    why: "Căn cứ mục đích hành vi đứng sau: 'to write code' (viết mã chương trình) -> Chỉ có danh từ chỉ người 'programmer' mới thực hiện được.",
+                    wrong: "Các danh từ chỉ vật thể khái niệm công nghệ không thể làm chủ thể hành động."
+                }
+            },
+            {
+                q: "Over the past century, heavy industries have managed to ________ their methods to be cleaner and more eco-friendly.",
+                options: ["spoil", "refine", "decay", "distort"], correct: 1,
+                explain: {
+                    trans: "Trong thế kỷ qua, các ngành công nghiệp nặng đã xoay sở để tinh chỉnh/cải tiến các phương pháp của họ nhằm trở nên sạch hơn và thân thiện với môi trường hơn.",
+                    opts: ["A. spoil (v): làm hỏng.", "B. refine (v): tinh chỉnh, cải tiến gọt giũa.", "C. decay (v): mục nát.", "D. distort (v): bóp méo."],
+                    why: "Động từ 'refine' áp dụng cho phương pháp công nghệ mang ý nghĩa cải tiến quy trình, loại bỏ các tạp chất bất lợi giúp nó tối ưu, sạch sẽ hơn.",
+                    wrong: "Các từ còn lại đều mang tính chất tàn phá tiêu cực, ngược hoàn toàn định hướng xanh của vế sau."
+                }
+            },
+            {
+                q: "If you want to view the website's content, you simply need to ________ on the green button below.",
+                options: ["upload", "click", "download", "craft"], correct: 1,
+                explain: {
+                    trans: "Nếu bạn muốn xem nội dung của trang web, bạn chỉ cần nhấp chuột vào nút màu xanh lá cây bên dưới.",
+                    opts: ["A. upload (v): tải lên.", "B. click (v): nhấp chuột.", "C. download (v): tải xuống.", "D. craft (v): chế tác."],
+                    why: "Cấu trúc hành vi kỹ thuật số đi kèm giới từ cố định: 'click on something' (nhấp chuột vào cái gì).",
+                    wrong: "Upload và download không sử dụng trực tiếp giới từ 'on' để tương tác biểu tượng nút lệnh."
+                }
+            },
+            {
+                q: "The old wooden bridge began to ________ after decades of being exposed to heavy rain and storms.",
+                options: ["mature", "evolve", "decay", "progress"], correct: 2,
+                explain: {
+                    trans: "Cây cầu gỗ cũ bắt đầu mục nát sau nhiều thập kỷ phải chịu mưa lớn và bão tố.",
+                    opts: ["A. mature (v): trưởng thành.", "B. evolve (v): tiến hóa.", "C. decay (v): mục nát, phân hủy vật lý.", "D. progress (v): tiến bộ."],
+                    why: "Vật thể hữu cơ gỗ cấu trúc công trình ('wooden bridge') chịu tác động phân hủy của nấm mốc thời tiết ẩm ướt sẽ diễn ra quá trình mục nát 'decay'.",
+                    wrong: "Các từ khác chỉ sự tiến triển đi lên về trí tuệ hoặc hệ xã hội sinh học."
+                }
+            },
+            {
+                q: "Children often find it easy to ________ to new school environments compared to adults.",
+                options: ["amend", "adapt", "distort", "persist"], correct: 1,
+                explain: {
+                    trans: "Trẻ em thường cảm thấy dễ dàng thích nghi với môi trường trường học mới so với người lớn.",
+                    opts: ["A. amend (v): chỉnh sửa luật văn bản.", "B. adapt (v): thích nghi hoàn cảnh.", "C. distort (v): bóp méo.", "D. persist (v): kiên trì."],
+                    why: "Cấu trúc giới từ đi kèm cố định chỉ năng lực thay đổi để phù hợp: 'adapt to something' (thích nghi với cái gì).",
+                    wrong: "Amend chỉ dành cho tu luật; persist đi kèm giới từ with/in không phù hợp cấu trúc ngữ pháp này."
+                }
+            },
+            {
+                q: "The government wants to ________ the outdated transport system to reduce traffic congestion.",
+                options: ["spoil", "reform", "decay", "remain"], correct: 1,
+                explain: {
+                    trans: "Chính phủ muốn cải cách hệ thống giao thông lỗi thời để giảm thiểu ùn tắc giao thông.",
+                    opts: ["A. spoil (v): làm hỏng.", "B. reform (v): cải cách thể chế thể hệ hệ thống.", "C. decay (v): mục nát.", "D. remain (v): giữ nguyên."],
+                    why: "Hành động vĩ mô sửa đổi thể chế cơ cấu hạ tầng của chính phủ mang tính chất tốt lên đồng nghĩa với động từ 'reform' (cải cách).",
+                    wrong: "Remain là giữ nguyên trạng thái lỗi thời thì không thể giải quyết được bài toán giảm ùn tắc giao thông."
+                }
+            },
+            {
+                q: "The new update had a strange bug that caused the image on the screen to ________ completely.",
+                options: ["sustain", "maintain", "distort", "mature"], correct: 2,
+                explain: {
+                    trans: "Bản cập nhật mới có một lỗi lạ khiến hình ảnh trên màn hình bị bóp méo hoàn toàn.",
+                    opts: ["A. sustain (v): chống đỡ.", "B. maintain (v): bảo dưỡng.", "C. distort (v): bóp méo sai lệch phom gốc.", "D. mature (v): trưởng thành."],
+                    why: "Lỗi hệ thống đồ họa kỹ thuật khiến hình ảnh hiển thị vặn vẹo, sai lệch tỷ lệ phát âm và hiển thị phom mẫu dùng động từ 'distort'.",
+                    wrong: "Sustain và maintain mang tính giữ vững ổn định, không khớp bối cảnh gặp lỗi hệ thống phần mềm."
+                }
+            },
+            {
+                q: "Playing modern video games requires an advanced gaming ________ and a compatible high-definition monitor.",
+                options: ["console", "data", "file", "broadband"], correct: 0,
+                explain: {
+                    trans: "Chơi các trò chơi điện tử hiện đại đòi hỏi một máy chơi game tiên tiến và một màn hình độ nét cao tương thích.",
+                    opts: ["A. console (n): thiết bị máy chơi game chuyên dụng.", "B. data (n): dữ liệu.", "C. file (n): tệp tin.", "D. broadband (n): băng thông rộng."],
+                    why: "Cụm cụm từ danh từ ghép thiết bị phần cứng phục vụ tác vụ trò chơi điện tử: 'gaming console' (máy chơi game chuyên dụng PlayStation/Xbox...).",
+                    wrong: "Các từ khác không đi đôi cấu trúc tạo hệ thống phần cứng hiển thị đồ họa hoàn chỉnh tương thích màn hình."
+                }
+            }
+        ];
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function buildQuiz() {
+            const area = document.getElementById('quiz-area');
+            questions.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'quiz-card';
+                card.id = `q-card-${idx}`;
+
+                let optionsList = item.options.map((text, oIdx) => ({ text, oIdx }));
+                shuffleArray(optionsList);
+
+                const optsHtml = optionsList.map(opt => `
+                    <button class="option-btn" onclick="checkAnswer(${idx}, ${opt.oIdx}, this)">
+                        ${opt.text}
+                    </button>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="question-text">${item.q}</div>
+                    <div class="options-grid">${optsHtml}</div>
+                    <div class="explanation" id="ex-${idx}">
+                        <div style="font-weight:900; color:#d35400; margin-bottom:10px;">💡 PHÂN TÍCH CHI TIẾT TỪ MS NGOC HAI FTU:</div>
+                        <p><span class="ex-tag">Bước 1</span><strong>Dịch câu hỏi:</strong> ${item.explain.trans}</p>
+                        <p><span class="ex-tag">Bước 2</span><strong>Ý nghĩa từ vựng:</strong><br>${item.explain.opts.join('<br>')}</p>
+                        <p><span class="ex-tag">Bước 3</span><strong>Tại sao đúng?</strong> ${item.explain.why}</p>
+                        <p><span class="ex-tag">Bước 4</span><strong>Tại sao các câu còn lại sai?</strong> ${item.explain.wrong}</p>
+                    </div>
+                `;
+                area.appendChild(card);
+            });
+        }
+
+        let score = 0;
+        let answered = 0;
+
+        window.checkAnswer = function(qIdx, choice, btn) {
+            const card = document.getElementById(`q-card-${qIdx}`);
+            if (card.dataset.done === "true") return;
+            
+            card.dataset.done = "true";
+            answered++;
+            
+            const correct = questions[qIdx].correct;
+            const ex = document.getElementById(`ex-${qIdx}`);
+            ex.style.display = "block";
+
+            const cardBtns = card.querySelectorAll('.option-btn');
+            cardBtns.forEach(b => b.classList.add('disabled'));
+
+            if (choice === correct) {
+                btn.classList.add('correct');
+                score++;
+                playSound(523.25, 'sine', 0.2); // Ding
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.75 }, colors: ['#8854C0', '#FDCB6E', '#00C9A7'] });
+            } else {
+                btn.classList.add('wrong');
+                card.classList.add('shake');
+                playSound(130.81, 'sawtooth', 0.5); // Buzzer
+                
+                cardBtns.forEach(b => {
+                    if (b.innerText === questions[qIdx].options[correct]) {
+                        b.classList.add('correct');
+                    }
+                });
+            }
+        }
+
+        function calculateResult() {
+            if (answered < questions.length) {
+                if (!confirm("Các em chưa hoàn thành hết tất cả 20 câu hỏi đâu nè. Cô vẫn muốn nộp sao?")) return;
+            }
+            const modal = document.getElementById('resultModal');
+            document.getElementById('score-display').innerText = `${score}/${questions.length}`;
+            const comment = document.getElementById('teacher-comment');
+            
+            if (score === questions.length) comment.innerText = "Quá xuất sắc! Học sinh của Ms Ngọc Hải FTU đúng là thiên tài từ vựng! 👑🥇";
+            else if (score >= 15) comment.innerText = "Làm bài rất giỏi! Vốn từ vựng Change & Technology của em rất phong phú! ✨⭐";
+            else if (score >= 10) comment.innerText = "Khá tốt! Đọc lại kỹ phần giải thích 4 bước của cô để tránh bị bẫy ngữ nghĩa nhé! 💪🌟";
+            else comment.innerText = "Đừng nản lòng em nhé! Đọc kỹ phần giải thích chi tiết của cô ở các câu làm sai để nâng trình nha! 💖📚";
+
+            modal.style.display = "flex";
+        }
+
+        buildQuiz();
+    </script>
+</body>
+</html>
